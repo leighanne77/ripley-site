@@ -95,8 +95,9 @@ regenerate both:
    `cwebp -resize 680 0 -q 82`.
 
 The source names the investor platform "DESS · stealth investor network", not
-DIN/DAN, and its Case 2 carries bracketed `[tbd]` placeholders until filled.
-Neo4j was added to the page 1 DESS core box and the page 2 Data row on 2026-12-25.
+DIN/DAN. Its Case 2 was filled from the owner's answers on 2026-12-25; no bracketed
+placeholders remain. Neo4j was added to the page 1 DESS core box and the page 2 Data
+row the same day. Page 1 is now close to full: check the footer after any addition.
 
 The Field Record row on page 2 carries a navy tile per entry with a white-out
 mark. HP, Nielsen and Google were knocked out of supplied images with Pillow
