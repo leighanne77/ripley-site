@@ -820,7 +820,7 @@ and growing revenue &mdash; not just a beautiful product.</p>
         <li>PII governance mapped to NIST AI RMF and SR&nbsp;11-7: three-tier privacy enforced at
         the query layer, owner-scoped writes, a hashed-payload audit trail, and Fernet encryption
         of stored credentials.</li>
-        <li>A knowledge graph in build, using Neo4j: people joined by typed ties, each showing who
+        <li>A knowledge graph, live on Neo4j: people joined by typed ties, each showing who
         recorded it and how. A person confirms every suggested tie.</li>
         <li>Built with an AI coding agent under enforced governance: every commit cites its plan,
         the builder cannot approve its own work, and an independent owner-run checker re-verifies
@@ -1128,8 +1128,9 @@ PAGES["tools.html"] = ("Languages & Tools | Ripley Decision Advantage",
 <table>
   <tr><th>Domain</th><th>Working set</th></tr>
   <tr><td class="dom">Data</td><td>PostgreSQL as production core &mdash; array columns, recursive
-  CTEs. Knowledge graph design: typed ties, a source on every tie, human confirmation.
-  Neo4j/Cypher for graph fact-checking in my 2023 multi-agent system.
+  CTEs. Knowledge graphs: typed ties, a source on every tie, human confirmation.
+  Neo4j/Cypher in production for the DIN and DAN knowledge graph, and for graph fact-checking in
+  my 2023 multi-agent system.
   Cassandra and AWS on the Nielsen unified platform. Prior platform roles: BigQuery, Snowflake,
   Spark SQL, dbt, Airflow, Databricks/Spark. Vector stores evaluated and right-sized: Pinecone,
   Weaviate, ChromaDB</td></tr>
