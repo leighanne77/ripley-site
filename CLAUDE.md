@@ -70,6 +70,13 @@ decided by the owner on 2026-11-07: the CV PDF may keep "exit-value enhancer" in
 its EGON entry and may list X, the moonshot factory. Do not flag either again.
 The HTML pages keep the ban.
 
+The served PDF was edited in place on 2026-12-25. Its two Neo4j lines (the page 1
+Data architecture bullet and the page 3 skills inventory) now describe the DIN/DAN
+knowledge graph. The words were rewritten inside the Google Docs export with its own
+embedded Arial, so the file no longer matches the owner's master document. Before
+replacing the PDF with a fresh export, check that the export carries the new wording,
+or the old lines come back.
+
 ## The principal thumbnails
 
 The index "The principal" section is one intro line and three clickable
