@@ -320,6 +320,196 @@ footer{background:var(--navy);color:var(--cream-soft);}
   h1{font-size:34px;} .hero .wm{font-size:34px;} header{flex-direction:column;gap:10px;}
   .quote .q{font-size:22px;}
 }
+/* five service cards: three across, then two */
+@media (min-width:900px){
+  .grid.svc{grid-template-columns:repeat(6,1fr);}
+  .grid.svc>*{grid-column:span 2;}
+  .grid.svc>*:nth-child(n+4){grid-column:span 3;}
+}
+/* tools page: depth tags inside the stack table */
+.tag{display:inline-block;font-weight:700;font-size:9.5px;letter-spacing:1.4px;
+  text-transform:uppercase;padding:2px 7px;margin-right:7px;color:#fff;white-space:nowrap;
+  vertical-align:1px;}
+.tag-now{background:var(--red);}
+.tag-prior{background:var(--blue);}
+.tag-eval{background:var(--gold);color:var(--navy);}
+td p.dep{margin:0 0 9px;}
+td p.dep:last-child{margin:0;}
+.dep-key{font-size:14px;margin:6px 0 0;}
+.dep-key span.k{display:inline-block;margin:0 18px 6px 0;}
+/* ---- motion ----
+   Each animated block rests in its finished state. The inline script adds .run
+   when a [data-anim] block scrolls into view, and the keyframes play only then.
+   No script, or reduced motion asked for: nothing moves. */
+@media (prefers-reduced-motion:reduce){
+  [data-anim],[data-anim] *,[data-anim] *::before,[data-anim] *::after{animation:none!important;}
+}
+/* index: proof band under the hero (the EGON .stat-band with larger figures) */
+.proof{margin:30px 0 6px;}
+.proof .stat{padding:18px 14px 16px;}
+.proof .stat .v{font-size:36px;}
+.proof .stat .l{max-width:210px;margin:6px auto 0;line-height:1.5;}
+@media (max-width:700px){.proof{grid-template-columns:1fr 1fr;}}
+/* index: knowledge-graph figure on the DIN/DAN card. Rest state is the last
+   frame: the tie confirmed and the introduction path drawn. */
+.kg{margin:14px 0 0;border-top:1px solid #e3e3e3;padding-top:10px;}
+.work-body{flex:1;display:flex;flex-direction:column;}
+.work-body .kg{margin-top:auto;}
+.kg svg{display:block;width:100%;height:auto;}
+.kg figcaption{font-size:12.5px;color:#555;margin-top:2px;}
+.kg text{font-family:Arial,Helvetica,sans-serif;}
+.kg .kg-st{font-weight:700;font-size:8.5px;letter-spacing:1.1px;fill:var(--blue);}
+.kg .kg-lb{font-weight:700;font-size:9.5px;fill:var(--navy);}
+.kg .kg-on{fill:var(--red);}
+.kg .kg-sug,.kg .kg-yes,.kg .kg-rip,.kg .kg-s1,.kg .kg-s2{opacity:0;}
+.kg .kg-yes,.kg .kg-rip{transform-box:fill-box;transform-origin:center;}
+.kg.run .kg-s1{animation:kgs1 12s linear infinite;}
+.kg.run .kg-s2{animation:kgs2 12s linear infinite;}
+.kg.run .kg-s3{animation:kgs3 12s linear infinite;}
+.kg.run .kg-sug{animation:kgsug 12s linear infinite;}
+.kg.run .kg-yes{animation:kgyes 12s ease-out infinite;}
+.kg.run .kg-rip{animation:kgrip 12s ease-out infinite;}
+.kg.run .kg-kept{animation:kgkept 12s linear infinite;}
+.kg.run .kg-path{animation:kgpath 12s linear infinite;}
+.kg.run .kg-n1{animation:kgn1 12s linear infinite;}
+.kg.run .kg-n2{animation:kgn2 12s linear infinite;}
+.kg.run .kg-n3{animation:kgn3 12s linear infinite;}
+@keyframes kgs1{0%,6%{opacity:0}9%,28%{opacity:1}31%,100%{opacity:0}}
+@keyframes kgsug{0%,6%{opacity:0}12%,45%{opacity:1}50%,100%{opacity:0}}
+@keyframes kgs2{0%,31%{opacity:0}34%,52%{opacity:1}55%,100%{opacity:0}}
+@keyframes kgyes{0%,31%{opacity:0;transform:scale(.6)}34%,40%{opacity:1;transform:scale(1)}
+  42%{opacity:1;transform:scale(.86)}44%,47%{opacity:1;transform:scale(1)}
+  51%,100%{opacity:0;transform:scale(1)}}
+@keyframes kgrip{0%,41%{opacity:0;transform:scale(.6)}42%{opacity:.8;transform:scale(1)}
+  49%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes kgkept{0%,44%{opacity:0}50%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes kgpath{0%,55%{stroke-dashoffset:100;opacity:1}72%,94%{stroke-dashoffset:0;opacity:1}
+  98%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+@keyframes kgs3{0%,55%{opacity:0}58%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes kgn1{0%,55%{fill:#1A2332}57%,94%{fill:#C8202F}98%,100%{fill:#1A2332}}
+@keyframes kgn2{0%,62%{fill:#1A2332}64%,94%{fill:#C8202F}98%,100%{fill:#1A2332}}
+@keyframes kgn3{0%,70%{fill:#1A2332}72%,94%{fill:#C8202F}98%,100%{fill:#1A2332}}
+/* index: the matching figure on the EGON card. Three beats on the same 12-second
+   loop: each option is priced, the three are ranked, the choice is the owner's.
+   Rest state is the last frame. Row offsets are in SVG units: rows sit 24 apart. */
+.eg .eg-s1,.eg .eg-s2{opacity:0;}
+.eg .eg-a{transform:translateY(48px);}
+.eg .eg-b,.eg .eg-c{transform:translateY(-24px);}
+.eg .eg-bar{transform-box:fill-box;transform-origin:left center;}
+.eg .eg-rk{font-weight:700;font-size:10px;fill:var(--navy);}
+.eg .eg-you{transform-box:fill-box;transform-origin:center;}
+.eg.run .eg-s1{animation:egs1 12s linear infinite;}
+.eg.run .eg-s2{animation:kgs2 12s linear infinite;}
+.eg.run .eg-s3{animation:kgs3 12s linear infinite;}
+.eg.run .eg-a .eg-bar{animation:egbar1 12s ease-out infinite;}
+.eg.run .eg-b .eg-bar{animation:egbar2 12s ease-out infinite;}
+.eg.run .eg-c .eg-bar{animation:egbar3 12s ease-out infinite;}
+.eg.run .eg-a{animation:egdown 12s cubic-bezier(.45,0,.25,1) infinite;}
+.eg.run .eg-b,.eg.run .eg-c{animation:egup 12s cubic-bezier(.45,0,.25,1) infinite;}
+.eg.run .eg-rk{animation:egrk 12s linear infinite;}
+.eg.run .eg-br{animation:egbr 12s linear infinite;}
+.eg.run .eg-you{animation:egyou 12s ease-out infinite;}
+@keyframes egs1{0%,4%{opacity:0}7%,28%{opacity:1}31%,100%{opacity:0}}
+@keyframes egbar1{0%,7%{transform:scaleX(0)}17%,94%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+@keyframes egbar2{0%,10%{transform:scaleX(0)}20%,94%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+@keyframes egbar3{0%,13%{transform:scaleX(0)}23%,94%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+@keyframes egdown{0%,34%{transform:translateY(0)}46%,97%{transform:translateY(48px)}
+  98%,100%{transform:translateY(0)}}
+@keyframes egup{0%,34%{transform:translateY(0)}46%,97%{transform:translateY(-24px)}
+  98%,100%{transform:translateY(0)}}
+@keyframes egrk{0%,46%{opacity:0}50%,94%{opacity:1}96%,100%{opacity:0}}
+@keyframes egbr{0%,57%{stroke-dashoffset:100;opacity:1}64%,94%{stroke-dashoffset:0;opacity:1}
+  97%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+@keyframes egyou{0%,62%{opacity:0;transform:scale(.6)}66%,94%{opacity:1;transform:scale(1)}
+  97%,100%{opacity:0;transform:scale(1)}}
+/* index: how I govern coding agents. Six gates on a rail. A token walks them,
+   is sent back once at gate 2, and ends merged. Rest state: every gate passed.
+   The lamp sits on the card's top edge, so the rail runs through lamp centres:
+   from the middle of column 1 to the middle of column 6. The token is a
+   full-rail-width carrier moved by translateX, so 20% is exactly one gate. */
+.gov{position:relative;margin:10px 0 6px;padding-top:44px;overflow:hidden;}
+.gov-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.gs{position:relative;border:1px solid #ccc;border-top:3px solid var(--blue);background:#fff;
+  padding:24px 12px 14px;}
+.gs.g6{border-top-color:var(--gold);}
+.gs .n{display:block;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:2px;
+  color:var(--gold);}
+.gs .t{display:block;font-weight:700;font-size:12.5px;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--navy);margin:4px 0 6px;}
+.gs p{font-size:13px;margin:0;color:#444;}
+.lamp{position:absolute;top:-17px;left:50%;margin-left:-14px;width:28px;height:28px;
+  border-radius:50%;border:2px solid var(--blue);background:var(--blue);}
+.lamp::before,.lamp::after{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;
+  line-height:1;}
+.lamp::after{content:"\2713";}
+.lamp::before{content:"\00D7";font-size:19px;opacity:0;}
+.g6 .lamp{background:var(--gold);border-color:var(--gold);}
+.g6 .lamp::after{color:var(--navy);}
+.gov-rail{position:absolute;top:43px;left:calc((100% - 60px)/12);right:calc((100% - 60px)/12);
+  border-top:2px solid #D5DAE0;}
+.gov-tok{position:absolute;left:0;top:-9px;width:100%;height:16px;opacity:0;z-index:2;
+  pointer-events:none;}
+.gov-tok::before{content:"";position:absolute;left:-8px;top:0;width:16px;height:16px;
+  background:var(--navy);border:2px solid #fff;box-shadow:0 1px 4px rgba(26,35,50,.4);}
+.gov-say{position:absolute;top:5px;transform:translateX(-50%);font-weight:700;font-size:9.5px;
+  letter-spacing:1.4px;text-transform:uppercase;padding:3px 8px;white-space:nowrap;opacity:0;}
+.gov-say.back{left:calc((100% - 60px)/4 + 12px);background:var(--red);color:#fff;}
+.gov-say.done{left:calc(100% - (100% - 60px)/12);background:var(--gold);color:var(--navy);}
+.gov.run .gov-tok{animation:gtx 20s cubic-bezier(.45,0,.25,1) infinite,gto 20s linear infinite;}
+.gov.run .gov-tok::before{animation:gtk 20s linear infinite;}
+.gov.run .gov-say.back{animation:gb1 20s linear infinite;}
+.gov.run .gov-say.done{animation:gb2 20s linear infinite;}
+@keyframes gl1{0%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}2%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}3%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}5%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}6%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}22%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}23%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}25%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}26%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}93%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}94%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}100%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}}
+@keyframes gc1{0%{border-top-color:#ccc;background:#fff}2%{border-top-color:#ccc;background:#fff}3%{border-top-color:#E8A82A;background:#FAF6EC}5%{border-top-color:#E8A82A;background:#FAF6EC}6%{border-top-color:#4A6B8A;background:#fff}22%{border-top-color:#4A6B8A;background:#fff}23%{border-top-color:#E8A82A;background:#FAF6EC}25%{border-top-color:#E8A82A;background:#FAF6EC}26%{border-top-color:#4A6B8A;background:#fff}93%{border-top-color:#4A6B8A;background:#fff}94%{border-top-color:#ccc;background:#fff}100%{border-top-color:#ccc;background:#fff}}
+@keyframes gt1{0%{opacity:0}2%{opacity:0}3%{opacity:0}5%{opacity:0}6%{opacity:1}22%{opacity:1}23%{opacity:0}25%{opacity:0}26%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.gov.run .g1{animation:gc1 20s linear infinite}
+.gov.run .g1 .lamp{animation:gl1 20s linear infinite}
+.gov.run .g1 .lamp::after{animation:gt1 20s linear infinite}
+@keyframes gl2{0%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}12%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}13%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}14%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}15%{background:#C8202F;border-color:#C8202F;box-shadow:0 0 0 6px rgba(200,32,47,.2)}19%{background:#C8202F;border-color:#C8202F;box-shadow:0 0 0 6px rgba(200,32,47,.2)}20%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}32%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}33%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}34%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}35%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}93%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}94%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}100%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}}
+@keyframes gc2{0%{border-top-color:#ccc;background:#fff}12%{border-top-color:#ccc;background:#fff}13%{border-top-color:#E8A82A;background:#FAF6EC}14%{border-top-color:#E8A82A;background:#FAF6EC}15%{border-top-color:#C8202F;background:#FBEEEF}19%{border-top-color:#C8202F;background:#FBEEEF}20%{border-top-color:#ccc;background:#fff}32%{border-top-color:#ccc;background:#fff}33%{border-top-color:#E8A82A;background:#FAF6EC}34%{border-top-color:#E8A82A;background:#FAF6EC}35%{border-top-color:#4A6B8A;background:#fff}93%{border-top-color:#4A6B8A;background:#fff}94%{border-top-color:#ccc;background:#fff}100%{border-top-color:#ccc;background:#fff}}
+@keyframes gt2{0%{opacity:0}12%{opacity:0}13%{opacity:0}14%{opacity:0}15%{opacity:0}19%{opacity:0}20%{opacity:0}32%{opacity:0}33%{opacity:0}34%{opacity:0}35%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.gov.run .g2{animation:gc2 20s linear infinite}
+.gov.run .g2 .lamp{animation:gl2 20s linear infinite}
+.gov.run .g2 .lamp::after{animation:gt2 20s linear infinite}
+@keyframes gl3{0%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}41%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}42%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}43%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}44%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}93%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}94%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}100%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}}
+@keyframes gc3{0%{border-top-color:#ccc;background:#fff}41%{border-top-color:#ccc;background:#fff}42%{border-top-color:#E8A82A;background:#FAF6EC}43%{border-top-color:#E8A82A;background:#FAF6EC}44%{border-top-color:#4A6B8A;background:#fff}93%{border-top-color:#4A6B8A;background:#fff}94%{border-top-color:#ccc;background:#fff}100%{border-top-color:#ccc;background:#fff}}
+@keyframes gt3{0%{opacity:0}41%{opacity:0}42%{opacity:0}43%{opacity:0}44%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.gov.run .g3{animation:gc3 20s linear infinite}
+.gov.run .g3 .lamp{animation:gl3 20s linear infinite}
+.gov.run .g3 .lamp::after{animation:gt3 20s linear infinite}
+@keyframes gl4{0%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}50%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}51%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}52%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}53%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}93%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}94%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}100%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}}
+@keyframes gc4{0%{border-top-color:#ccc;background:#fff}50%{border-top-color:#ccc;background:#fff}51%{border-top-color:#E8A82A;background:#FAF6EC}52%{border-top-color:#E8A82A;background:#FAF6EC}53%{border-top-color:#4A6B8A;background:#fff}93%{border-top-color:#4A6B8A;background:#fff}94%{border-top-color:#ccc;background:#fff}100%{border-top-color:#ccc;background:#fff}}
+@keyframes gt4{0%{opacity:0}50%{opacity:0}51%{opacity:0}52%{opacity:0}53%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.gov.run .g4{animation:gc4 20s linear infinite}
+.gov.run .g4 .lamp{animation:gl4 20s linear infinite}
+.gov.run .g4 .lamp::after{animation:gt4 20s linear infinite}
+@keyframes gl5{0%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}59%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}60%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}61%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}62%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}93%{background:#4A6B8A;border-color:#4A6B8A;box-shadow:0 0 0 0 rgba(232,168,42,0)}94%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}100%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}}
+@keyframes gc5{0%{border-top-color:#ccc;background:#fff}59%{border-top-color:#ccc;background:#fff}60%{border-top-color:#E8A82A;background:#FAF6EC}61%{border-top-color:#E8A82A;background:#FAF6EC}62%{border-top-color:#4A6B8A;background:#fff}93%{border-top-color:#4A6B8A;background:#fff}94%{border-top-color:#ccc;background:#fff}100%{border-top-color:#ccc;background:#fff}}
+@keyframes gt5{0%{opacity:0}59%{opacity:0}60%{opacity:0}61%{opacity:0}62%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.gov.run .g5{animation:gc5 20s linear infinite}
+.gov.run .g5 .lamp{animation:gl5 20s linear infinite}
+.gov.run .g5 .lamp::after{animation:gt5 20s linear infinite}
+@keyframes gl6{0%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}68%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}69%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}70%{background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)}71%{background:#E8A82A;border-color:#E8A82A;box-shadow:0 0 0 0 rgba(232,168,42,0)}93%{background:#E8A82A;border-color:#E8A82A;box-shadow:0 0 0 0 rgba(232,168,42,0)}94%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}100%{background:#fff;border-color:#B9C0C8;box-shadow:0 0 0 0 rgba(232,168,42,0)}}
+@keyframes gc6{0%{border-top-color:#ccc;background:#fff}68%{border-top-color:#ccc;background:#fff}69%{border-top-color:#E8A82A;background:#FAF6EC}70%{border-top-color:#E8A82A;background:#FAF6EC}71%{border-top-color:#E8A82A;background:#fff}93%{border-top-color:#E8A82A;background:#fff}94%{border-top-color:#ccc;background:#fff}100%{border-top-color:#ccc;background:#fff}}
+@keyframes gt6{0%{opacity:0}68%{opacity:0}69%{opacity:0}70%{opacity:0}71%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+.gov.run .g6{animation:gc6 20s linear infinite}
+.gov.run .g6 .lamp{animation:gl6 20s linear infinite}
+.gov.run .g6 .lamp::after{animation:gt6 20s linear infinite}
+@keyframes gx2{0%{opacity:0}12%{opacity:0}13%{opacity:0}14%{opacity:0}15%{opacity:1}19%{opacity:1}20%{opacity:0}32%{opacity:0}33%{opacity:0}34%{opacity:0}35%{opacity:0}93%{opacity:0}94%{opacity:0}100%{opacity:0}}
+.gov.run .g2 .lamp::before{animation:gx2 20s linear infinite}
+@keyframes gtx{0%{transform:translateX(0%)}8%{transform:translateX(0%)}12%{transform:translateX(20%)}18%{transform:translateX(20%)}22%{transform:translateX(0%)}28%{transform:translateX(0%)}32%{transform:translateX(20%)}37%{transform:translateX(20%)}41%{transform:translateX(40%)}46%{transform:translateX(40%)}50%{transform:translateX(60%)}55%{transform:translateX(60%)}59%{transform:translateX(80%)}64%{transform:translateX(80%)}68%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+@keyframes gto{0%{opacity:0}2%{opacity:1}5%{opacity:1}6%{opacity:0}7%{opacity:0}8%{opacity:1}14%{opacity:1}15%{opacity:0}17%{opacity:0}18%{opacity:1}25%{opacity:1}26%{opacity:0}27%{opacity:0}28%{opacity:1}34%{opacity:1}35%{opacity:0}36%{opacity:0}37%{opacity:1}43%{opacity:1}44%{opacity:0}45%{opacity:0}46%{opacity:1}52%{opacity:1}53%{opacity:0}54%{opacity:0}55%{opacity:1}61%{opacity:1}62%{opacity:0}63%{opacity:0}64%{opacity:1}70%{opacity:1}71%{opacity:0}100%{opacity:0}}
+@keyframes gtk{0%{background:#1A2332}15%{background:#1A2332}16%{background:#C8202F}23%{background:#C8202F}24%{background:#1A2332}100%{background:#1A2332}}
+@keyframes gb1{0%{opacity:0}14%{opacity:0}15%{opacity:1}21%{opacity:1}22%{opacity:0}100%{opacity:0}}
+@keyframes gb2{0%{opacity:0}70%{opacity:0}71%{opacity:1}93%{opacity:1}94%{opacity:0}100%{opacity:0}}
+@media (max-width:980px){
+  .gov{padding-top:0;overflow:visible;}
+  .gov-rail,.gov-say{display:none;}
+  .gov-steps{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .gs{padding:14px 12px 14px 54px;}
+  .lamp{top:13px;left:12px;margin-left:0;}
+}
 </style>
 </head>
 <body>

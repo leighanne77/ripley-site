@@ -1,7 +1,8 @@
 # ripley-site
 
-Static site for **ripleydecisionadvantage.net**. Six self-contained HTML pages, no
-external dependencies at runtime — fonts are base64-embedded, all CSS is inline.
+Static site for **ripleydecisionadvantage.net**. Self-contained HTML pages, no
+external dependencies at runtime — fonts are base64-embedded, all CSS is inline, and
+the one small script (index animations) is inline too.
 Deployed as a Cloudflare Worker with static assets (`ripley-site`).
 
 ## ⚠️ `build_site.py` is the source of truth — not the HTML

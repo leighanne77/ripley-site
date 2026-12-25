@@ -51,6 +51,82 @@ def mark_svg(cls=""):
     return (f'<svg class="{cls}" viewBox="0 0 120 100" role="img" aria-label="Ripley mountain mark" '
             f'xmlns="http://www.w3.org/2000/svg">{MARK_PATHS}</svg>')
 
+# ---- Motion. Every animated block rests in its finished state; the keyframes
+# play only once MOTION_JS has added .run to a [data-anim] block that scrolled
+# into view. No script, or reduced motion asked for: nothing moves.
+#
+# The governance strip is one 20-second timeline shared by twenty keyframe sets,
+# so the stops are generated from one table instead of being typed twenty times.
+def _kf(name, stops):
+    return "@keyframes %s{%s}" % (name, "".join("%s%%{%s}" % (pct, d) for pct, d in stops))
+
+def _held(changes, look):
+    """(percent, state) change points -> stops that hold each state until the
+    next change, then ease into the new one over one percent of the loop."""
+    stops = [(changes[0][0], look[changes[0][1]])]
+    for (_, prev), (pct, state) in zip(changes, changes[1:]):
+        stops += [(pct, look[prev]), (pct + 1, look[state])]
+    return stops + [(100, look[changes[-1][1]])]
+
+# Percent of the loop at which each gate's lamp changes state. The token reaches
+# gate 2, is sent back to gate 1, and passes gate 2 on its second try.
+GOV_GATES = {
+    1: [(0, "idle"), (2, "live"), (5, "pass"), (22, "live"), (25, "pass"), (93, "idle")],
+    2: [(0, "idle"), (12, "live"), (14, "fail"), (19, "idle"), (32, "live"), (34, "pass"),
+        (93, "idle")],
+    3: [(0, "idle"), (41, "live"), (43, "pass"), (93, "idle")],
+    4: [(0, "idle"), (50, "live"), (52, "pass"), (93, "idle")],
+    5: [(0, "idle"), (59, "live"), (61, "pass"), (93, "idle")],
+    6: [(0, "idle"), (68, "live"), (70, "pass"), (93, "idle")],
+}
+_NO_GLOW = "box-shadow:0 0 0 0 rgba(232,168,42,0)"
+GOV_LAMP = {
+    "idle": "background:#fff;border-color:#B9C0C8;" + _NO_GLOW,
+    "live": "background:#fff;border-color:#E8A82A;box-shadow:0 0 0 6px rgba(232,168,42,.3)",
+    "pass": "background:#4A6B8A;border-color:#4A6B8A;" + _NO_GLOW,
+    "fail": "background:#C8202F;border-color:#C8202F;box-shadow:0 0 0 6px rgba(200,32,47,.2)",
+}
+GOV_CARD = {
+    "idle": "border-top-color:#ccc;background:#fff",
+    "live": "border-top-color:#E8A82A;background:#FAF6EC",
+    "pass": "border-top-color:#4A6B8A;background:#fff",
+    "fail": "border-top-color:#C8202F;background:#FBEEEF",
+}
+
+def gov_keyframes():
+    out, loop = [], "20s linear infinite"
+    for g, changes in GOV_GATES.items():
+        lamp, card = dict(GOV_LAMP), dict(GOV_CARD)
+        if g == 6:  # the last gate is a person: gold, not blue
+            lamp["pass"] = "background:#E8A82A;border-color:#E8A82A;" + _NO_GLOW
+            card["pass"] = "border-top-color:#E8A82A;background:#fff"
+        tick = {k: "opacity:%d" % (k == "pass") for k in lamp}
+        out += [_kf("gl%d" % g, _held(changes, lamp)), _kf("gc%d" % g, _held(changes, card)),
+                _kf("gt%d" % g, _held(changes, tick)),
+                ".gov.run .g%d{animation:gc%d %s}" % (g, g, loop),
+                ".gov.run .g%d .lamp{animation:gl%d %s}" % (g, g, loop),
+                ".gov.run .g%d .lamp::after{animation:gt%d %s}" % (g, g, loop)]
+    cross = {k: "opacity:%d" % (k == "fail") for k in GOV_LAMP}
+    out += [_kf("gx2", _held(GOV_GATES[2], cross)),
+            ".gov.run .g2 .lamp::before{animation:gx2 %s}" % loop]
+    # The token: where it is (percent of the rail), whether it shows, its colour.
+    # It hides once a lamp gives its verdict and shows again as it leaves.
+    where = [(0, 0), (8, 0), (12, 20), (18, 20), (22, 0), (28, 0), (32, 20), (37, 20), (41, 40),
+             (46, 40), (50, 60), (55, 60), (59, 80), (64, 80), (68, 100), (100, 100)]
+    seen = [(0, 0), (2, 1)]
+    for verdict, leave in ((5, 8), (14, 18), (25, 28), (34, 37), (43, 46), (52, 55), (61, 64)):
+        seen += [(verdict, 1), (verdict + 1, 0), (leave - 1, 0), (leave, 1)]
+    seen += [(70, 1), (71, 0), (100, 0)]
+    navy, red = "background:#1A2332", "background:#C8202F"
+    out += [_kf("gtx", [(pct, "transform:translateX(%d%%)" % v) for pct, v in where]),
+            _kf("gto", [(pct, "opacity:%d" % v) for pct, v in seen]),
+            _kf("gtk", [(0, navy), (15, navy), (16, red), (23, red), (24, navy), (100, navy)]),
+            _kf("gb1", [(pct, "opacity:%d" % v) for pct, v in
+                        ((0, 0), (14, 0), (15, 1), (21, 1), (22, 0), (100, 0))]),
+            _kf("gb2", [(pct, "opacity:%d" % v) for pct, v in
+                        ((0, 0), (70, 0), (71, 1), (93, 1), (94, 0), (100, 0))])]
+    return "\n".join(out)
+
 CSS = """
 :root{
   --red:#C8202F; --gold:#E8A82A; --blue:#4A6B8A; --navy:#1A2332; --cream:#F5EEE0;
@@ -363,7 +439,177 @@ footer{background:var(--navy);color:var(--cream-soft);}
   h1{font-size:34px;} .hero .wm{font-size:34px;} header{flex-direction:column;gap:10px;}
   .quote .q{font-size:22px;}
 }
-""".replace("__OSWALD__", OSWALD).replace("__QUICKSAND__", QUICKSAND)
+/* five service cards: three across, then two */
+@media (min-width:900px){
+  .grid.svc{grid-template-columns:repeat(6,1fr);}
+  .grid.svc>*{grid-column:span 2;}
+  .grid.svc>*:nth-child(n+4){grid-column:span 3;}
+}
+/* tools page: depth tags inside the stack table */
+.tag{display:inline-block;font-weight:700;font-size:9.5px;letter-spacing:1.4px;
+  text-transform:uppercase;padding:2px 7px;margin-right:7px;color:#fff;white-space:nowrap;
+  vertical-align:1px;}
+.tag-now{background:var(--red);}
+.tag-prior{background:var(--blue);}
+.tag-eval{background:var(--gold);color:var(--navy);}
+td p.dep{margin:0 0 9px;}
+td p.dep:last-child{margin:0;}
+.dep-key{font-size:14px;margin:6px 0 0;}
+.dep-key span.k{display:inline-block;margin:0 18px 6px 0;}
+/* ---- motion ----
+   Each animated block rests in its finished state. The inline script adds .run
+   when a [data-anim] block scrolls into view, and the keyframes play only then.
+   No script, or reduced motion asked for: nothing moves. */
+@media (prefers-reduced-motion:reduce){
+  [data-anim],[data-anim] *,[data-anim] *::before,[data-anim] *::after{animation:none!important;}
+}
+/* index: proof band under the hero (the EGON .stat-band with larger figures) */
+.proof{margin:30px 0 6px;}
+.proof .stat{padding:18px 14px 16px;}
+.proof .stat .v{font-size:36px;}
+.proof .stat .l{max-width:210px;margin:6px auto 0;line-height:1.5;}
+@media (max-width:700px){.proof{grid-template-columns:1fr 1fr;}}
+/* index: knowledge-graph figure on the DIN/DAN card. Rest state is the last
+   frame: the tie confirmed and the introduction path drawn. */
+.kg{margin:14px 0 0;border-top:1px solid #e3e3e3;padding-top:10px;}
+.work-body{flex:1;display:flex;flex-direction:column;}
+.work-body .kg{margin-top:auto;}
+.kg svg{display:block;width:100%;height:auto;}
+.kg figcaption{font-size:12.5px;color:#555;margin-top:2px;}
+.kg text{font-family:Arial,Helvetica,sans-serif;}
+.kg .kg-st{font-weight:700;font-size:8.5px;letter-spacing:1.1px;fill:var(--blue);}
+.kg .kg-lb{font-weight:700;font-size:9.5px;fill:var(--navy);}
+.kg .kg-on{fill:var(--red);}
+.kg .kg-sug,.kg .kg-yes,.kg .kg-rip,.kg .kg-s1,.kg .kg-s2{opacity:0;}
+.kg .kg-yes,.kg .kg-rip{transform-box:fill-box;transform-origin:center;}
+.kg.run .kg-s1{animation:kgs1 12s linear infinite;}
+.kg.run .kg-s2{animation:kgs2 12s linear infinite;}
+.kg.run .kg-s3{animation:kgs3 12s linear infinite;}
+.kg.run .kg-sug{animation:kgsug 12s linear infinite;}
+.kg.run .kg-yes{animation:kgyes 12s ease-out infinite;}
+.kg.run .kg-rip{animation:kgrip 12s ease-out infinite;}
+.kg.run .kg-kept{animation:kgkept 12s linear infinite;}
+.kg.run .kg-path{animation:kgpath 12s linear infinite;}
+.kg.run .kg-n1{animation:kgn1 12s linear infinite;}
+.kg.run .kg-n2{animation:kgn2 12s linear infinite;}
+.kg.run .kg-n3{animation:kgn3 12s linear infinite;}
+@keyframes kgs1{0%,6%{opacity:0}9%,28%{opacity:1}31%,100%{opacity:0}}
+@keyframes kgsug{0%,6%{opacity:0}12%,45%{opacity:1}50%,100%{opacity:0}}
+@keyframes kgs2{0%,31%{opacity:0}34%,52%{opacity:1}55%,100%{opacity:0}}
+@keyframes kgyes{0%,31%{opacity:0;transform:scale(.6)}34%,40%{opacity:1;transform:scale(1)}
+  42%{opacity:1;transform:scale(.86)}44%,47%{opacity:1;transform:scale(1)}
+  51%,100%{opacity:0;transform:scale(1)}}
+@keyframes kgrip{0%,41%{opacity:0;transform:scale(.6)}42%{opacity:.8;transform:scale(1)}
+  49%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes kgkept{0%,44%{opacity:0}50%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes kgpath{0%,55%{stroke-dashoffset:100;opacity:1}72%,94%{stroke-dashoffset:0;opacity:1}
+  98%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+@keyframes kgs3{0%,55%{opacity:0}58%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes kgn1{0%,55%{fill:#1A2332}57%,94%{fill:#C8202F}98%,100%{fill:#1A2332}}
+@keyframes kgn2{0%,62%{fill:#1A2332}64%,94%{fill:#C8202F}98%,100%{fill:#1A2332}}
+@keyframes kgn3{0%,70%{fill:#1A2332}72%,94%{fill:#C8202F}98%,100%{fill:#1A2332}}
+/* index: the matching figure on the EGON card. Three beats on the same 12-second
+   loop: each option is priced, the three are ranked, the choice is the owner's.
+   Rest state is the last frame. Row offsets are in SVG units: rows sit 24 apart. */
+.eg .eg-s1,.eg .eg-s2{opacity:0;}
+.eg .eg-a{transform:translateY(48px);}
+.eg .eg-b,.eg .eg-c{transform:translateY(-24px);}
+.eg .eg-bar{transform-box:fill-box;transform-origin:left center;}
+.eg .eg-rk{font-weight:700;font-size:10px;fill:var(--navy);}
+.eg .eg-you{transform-box:fill-box;transform-origin:center;}
+.eg.run .eg-s1{animation:egs1 12s linear infinite;}
+.eg.run .eg-s2{animation:kgs2 12s linear infinite;}
+.eg.run .eg-s3{animation:kgs3 12s linear infinite;}
+.eg.run .eg-a .eg-bar{animation:egbar1 12s ease-out infinite;}
+.eg.run .eg-b .eg-bar{animation:egbar2 12s ease-out infinite;}
+.eg.run .eg-c .eg-bar{animation:egbar3 12s ease-out infinite;}
+.eg.run .eg-a{animation:egdown 12s cubic-bezier(.45,0,.25,1) infinite;}
+.eg.run .eg-b,.eg.run .eg-c{animation:egup 12s cubic-bezier(.45,0,.25,1) infinite;}
+.eg.run .eg-rk{animation:egrk 12s linear infinite;}
+.eg.run .eg-br{animation:egbr 12s linear infinite;}
+.eg.run .eg-you{animation:egyou 12s ease-out infinite;}
+@keyframes egs1{0%,4%{opacity:0}7%,28%{opacity:1}31%,100%{opacity:0}}
+@keyframes egbar1{0%,7%{transform:scaleX(0)}17%,94%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+@keyframes egbar2{0%,10%{transform:scaleX(0)}20%,94%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+@keyframes egbar3{0%,13%{transform:scaleX(0)}23%,94%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
+@keyframes egdown{0%,34%{transform:translateY(0)}46%,97%{transform:translateY(48px)}
+  98%,100%{transform:translateY(0)}}
+@keyframes egup{0%,34%{transform:translateY(0)}46%,97%{transform:translateY(-24px)}
+  98%,100%{transform:translateY(0)}}
+@keyframes egrk{0%,46%{opacity:0}50%,94%{opacity:1}96%,100%{opacity:0}}
+@keyframes egbr{0%,57%{stroke-dashoffset:100;opacity:1}64%,94%{stroke-dashoffset:0;opacity:1}
+  97%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+@keyframes egyou{0%,62%{opacity:0;transform:scale(.6)}66%,94%{opacity:1;transform:scale(1)}
+  97%,100%{opacity:0;transform:scale(1)}}
+/* index: how I govern coding agents. Six gates on a rail. A token walks them,
+   is sent back once at gate 2, and ends merged. Rest state: every gate passed.
+   The lamp sits on the card's top edge, so the rail runs through lamp centres:
+   from the middle of column 1 to the middle of column 6. The token is a
+   full-rail-width carrier moved by translateX, so 20% is exactly one gate. */
+.gov{position:relative;margin:10px 0 6px;padding-top:44px;overflow:hidden;}
+.gov-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.gs{position:relative;border:1px solid #ccc;border-top:3px solid var(--blue);background:#fff;
+  padding:24px 12px 14px;}
+.gs.g6{border-top-color:var(--gold);}
+.gs .n{display:block;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:2px;
+  color:var(--gold);}
+.gs .t{display:block;font-weight:700;font-size:12.5px;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--navy);margin:4px 0 6px;}
+.gs p{font-size:13px;margin:0;color:#444;}
+.lamp{position:absolute;top:-17px;left:50%;margin-left:-14px;width:28px;height:28px;
+  border-radius:50%;border:2px solid var(--blue);background:var(--blue);}
+.lamp::before,.lamp::after{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;
+  line-height:1;}
+.lamp::after{content:"\\2713";}
+.lamp::before{content:"\\00D7";font-size:19px;opacity:0;}
+.g6 .lamp{background:var(--gold);border-color:var(--gold);}
+.g6 .lamp::after{color:var(--navy);}
+.gov-rail{position:absolute;top:43px;left:calc((100% - 60px)/12);right:calc((100% - 60px)/12);
+  border-top:2px solid #D5DAE0;}
+.gov-tok{position:absolute;left:0;top:-9px;width:100%;height:16px;opacity:0;z-index:2;
+  pointer-events:none;}
+.gov-tok::before{content:"";position:absolute;left:-8px;top:0;width:16px;height:16px;
+  background:var(--navy);border:2px solid #fff;box-shadow:0 1px 4px rgba(26,35,50,.4);}
+.gov-say{position:absolute;top:5px;transform:translateX(-50%);font-weight:700;font-size:9.5px;
+  letter-spacing:1.4px;text-transform:uppercase;padding:3px 8px;white-space:nowrap;opacity:0;}
+.gov-say.back{left:calc((100% - 60px)/4 + 12px);background:var(--red);color:#fff;}
+.gov-say.done{left:calc(100% - (100% - 60px)/12);background:var(--gold);color:var(--navy);}
+.gov.run .gov-tok{animation:gtx 20s cubic-bezier(.45,0,.25,1) infinite,gto 20s linear infinite;}
+.gov.run .gov-tok::before{animation:gtk 20s linear infinite;}
+.gov.run .gov-say.back{animation:gb1 20s linear infinite;}
+.gov.run .gov-say.done{animation:gb2 20s linear infinite;}
+__GOV_KF__
+@media (max-width:980px){
+  .gov{padding-top:0;overflow:visible;}
+  .gov-rail,.gov-say{display:none;}
+  .gov-steps{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .gs{padding:14px 12px 14px 54px;}
+  .lamp{top:13px;left:12px;margin-left:0;}
+}
+""".replace("__OSWALD__", OSWALD).replace("__QUICKSAND__", QUICKSAND).replace("__GOV_KF__", gov_keyframes())
+
+# The only script on the site, and only on pages that carry a [data-anim] block.
+# It starts each animation when its block scrolls into view and counts the
+# proof-band figures up from zero. The figures are already in the markup, so
+# the page reads the same with scripts off, and a timer restores the markup's
+# own text if the frame loop stalls, so a tile can never be left mid-count.
+MOTION_JS = """(function(){
+var els=document.querySelectorAll('[data-anim]');if(!els.length)return;
+var each=Array.prototype.forEach;
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function count(n){var to=+n.getAttribute('data-count'),suf=n.getAttribute('data-suffix')||'',
+fin=n.textContent,t0=0,done=false;
+function end(){done=true;n.textContent=fin;}
+function f(t){if(done)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);
+if(p<1){n.textContent=Math.round(to*e).toLocaleString('en-US')+suf;requestAnimationFrame(f);}else end();}
+requestAnimationFrame(f);setTimeout(end,2200);}
+function go(el){el.classList.add('run');if(!still)each.call(el.querySelectorAll('[data-count]'),count);}
+if(!('IntersectionObserver' in window)){each.call(els,go);return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+if(e.isIntersecting){go(e.target);io.unobserve(e.target);}});},{threshold:0.2});
+each.call(els,function(el){io.observe(el);});
+})();"""
 
 # Only the EGON service page is in the public nav. egon.html and
 # egon-baltimore.html still build and are reachable by direct link and from
@@ -373,6 +619,7 @@ NAV = [("index.html", "About"), ("egon-service.html", "EGON"), ("tools.html", "T
 
 def page(fname, title, desc, body):
     ACT = ' class="active"'
+    script = f"<script>{MOTION_JS}</script>\n" if "data-anim" in body else ""
     nav = "".join(
         f'<a href="{h}"{ACT if h == fname else ""}>{t}</a>' for h, t in NAV)
     return f"""<!DOCTYPE html>
@@ -409,7 +656,7 @@ def page(fname, title, desc, body):
   </div>
   <div class="fnote">&copy; 2026 Ripley Decision Advantage &middot; Silicon Valley, California and Denver, Colorado</div>
 </div></footer>
-</body>
+{script}</body>
 </html>
 """
 
@@ -520,6 +767,16 @@ EMAIL = "miller@ripleydecisionadvantage.net"
 # fills, navy swapped for currentColor so each icon inherits colour from context
 # (navy at rest, red on card hover). Cream detail stays literal.
 ICONS = {
+    "graph":
+        '<g stroke="currentColor" stroke-width="3" fill="none">'
+        '<line x1="12" y1="14" x2="32" y2="34"/><line x1="50" y1="12" x2="32" y2="34"/>'
+        '<line x1="32" y1="34" x2="12" y2="52"/><line x1="32" y1="34" x2="52" y2="50"/>'
+        '<line x1="12" y1="52" x2="52" y2="50"/></g>'
+        '<circle cx="12" cy="14" r="7" fill="currentColor"/>'
+        '<circle cx="50" cy="12" r="6" fill="currentColor"/>'
+        '<circle cx="32" cy="34" r="8" fill="currentColor"/>'
+        '<circle cx="12" cy="52" r="6" fill="currentColor"/>'
+        '<circle cx="52" cy="50" r="7" fill="currentColor"/>',
     "summit":
         '<polygon points="0,58 30,16 50,58" fill="currentColor"/>'
         '<rect x="29" y="4" width="2.4" height="23" fill="currentColor"/>'
@@ -648,6 +905,11 @@ SERVICES = [
      "regulatory review.",
      "I am writing to inquire about your MLOps and governance services, "
      "please contact me to start this discussion"),
+    ("graph", "Knowledge graphs for regulated data",
+     "Your people, firms and records as typed ties, each with its source. A person confirms "
+     "what goes in. Built in the database you already run, or in Neo4j when the graph needs it.",
+     "I am writing to inquire about your knowledge graph services, "
+     "please contact me to start this discussion"),
 ]
 
 def service_cards():
@@ -705,6 +967,102 @@ def stack_band():
 
 STACK_BAND = stack_band()
 
+# ---- Index: proof band under the hero. Each figure was measured, not estimated;
+# the sources are listed in TERMS.md section 12. Re-measure before editing one.
+# data-count / data-suffix drive the count-up in MOTION_JS.
+PROOF = [
+    (36, "", "tools in one governed assistant"),
+    (2800, "+", "automated tests across two systems"),
+    (100, "%", "of my last 100 changes: written by an agent, merged by me"),
+    (39, "", "architecture decisions on record"),
+]
+PROOF_BAND = '<div class="stat-band proof" data-anim>\n' + "\n".join(
+    f'  <div class="stat"><div class="v" data-count="{n}" data-suffix="{suf}">{n:,}{suf}</div>'
+    f'<div class="l">{html.escape(label)}</div></div>'
+    for n, suf, label in PROOF) + "\n</div>"
+
+# ---- Index: the governance strip. Six gates; the timeline is GOV_GATES.
+GOV_STEPS = [
+    ("Plan", "No code without a written plan. Every commit cites it."),
+    ("Outside review", "Models from other AI families judge each risky plan. Every finding "
+     "gets an answer."),
+    ("Build", "The agent writes the code under its own name. Its work is always labelled."),
+    ("Attack drill", "A red team tries to break the change before release."),
+    ("Independent check", "A checker I run re-verifies the work. The builder cannot approve "
+     "itself."),
+    ("I merge", "A person signs. Nothing ships on the agent\u2019s word."),
+]
+GOV_STRIP = (
+    '<div class="gov" data-anim>\n'
+    '  <div class="gov-rail" aria-hidden="true"><span class="gov-tok"></span></div>\n'
+    '  <span class="gov-say back" aria-hidden="true">Sent back</span>'
+    '<span class="gov-say done" aria-hidden="true">Merged</span>\n'
+    '  <div class="gov-steps">\n' + "\n".join(
+        f'    <div class="gs g{n}"><span class="lamp" aria-hidden="true"></span>'
+        f'<span class="n">{n:02d}</span><span class="t">{html.escape(t)}</span>'
+        f'<p>{html.escape(d)}</p></div>'
+        for n, (t, d) in enumerate(GOV_STEPS, 1)) + '\n  </div>\n</div>')
+
+# ---- Index: the figure on the EGON card, so the two Current-work cards end
+# level. The three options are the ones named in the card's opening paragraph.
+# Bar lengths are schematic and the caption says so; no figure is stated.
+# Rows: (class, label, bar width, final rank), listed in their starting order.
+EG_ROWS = [("eg-a", "Add backup power", 62, 3), ("eg-b", "Raise the substations", 140, 1),
+           ("eg-c", "Restore the marsh", 104, 2)]
+EG_FIGURE = (
+    '<figure class="kg eg" data-anim>\n'
+    '<svg viewBox="0 0 360 104" role="img" aria-label="Three options for one site. Each is '
+    'priced, then the three are ranked on one basis. A bracket marks all three as the '
+    'owner&rsquo;s choice.">\n'
+    '  <text class="kg-st eg-s1" x="6" y="12">1 &#183; EACH OPTION IS PRICED</text>\n'
+    '  <text class="kg-st eg-s2" x="6" y="12">2 &#183; RANKED ON ONE BASIS</text>\n'
+    '  <text class="kg-st eg-s3" x="6" y="12">3 &#183; YOU DECIDE</text>\n' + "".join(
+        f'  <g class="{cls}"><text class="kg-lb" x="6" y="{40 + 24 * i}">{label}</text>'
+        f'<rect class="eg-bar" x="124" y="{30 + 24 * i}" width="{w}" height="14" fill="#4A6B8A"/>'
+        f'<text class="eg-rk" x="{124 + w + 8}" y="{41 + 24 * i}">{rank}</text></g>\n'
+        for i, (cls, label, w, rank) in enumerate(EG_ROWS)) +
+    '  <path class="eg-br" d="M288 26 h6 v70 h-6" fill="none" stroke="#C8202F" stroke-width="2" '
+    'pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>\n'
+    '  <g class="eg-you"><rect x="300" y="52" width="56" height="18" rx="9" fill="#C8202F"/>'
+    '<text x="328" y="64.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">'
+    'You decide</text></g>\n'
+    '</svg>\n'
+    '<figcaption>Illustrative. Options priced on one basis and ranked by return. You '
+    'choose.</figcaption>\n'
+    '</figure>')
+
+# ---- Index: the knowledge-graph figure on the DIN/DAN card. Three beats on a
+# 12-second loop: a tie is suggested, a person says yes, the introduction path
+# opens. The investor has no tie until the yes, so no path exists before it.
+KG_FIGURE = """<figure class="kg" data-anim>
+<svg viewBox="0 0 360 126" role="img" aria-label="A small network of people. A suggested tie appears as a dashed line. A person taps Yes and it becomes a confirmed tie. An introduction path then runs from you, through one contact, to an investor.">
+  <text class="kg-st kg-s1" x="6" y="12">1 &#183; A TIE IS SUGGESTED</text>
+  <text class="kg-st kg-s2" x="6" y="12">2 &#183; A PERSON SAYS YES</text>
+  <text class="kg-st kg-s3" x="6" y="12">3 &#183; THE INTRODUCTION PATH OPENS</text>
+  <g stroke="#9AA9B8" stroke-width="1.5">
+    <line x1="40" y1="68" x2="142" y2="34"/><line x1="40" y1="68" x2="170" y2="68"/>
+    <line x1="40" y1="68" x2="142" y2="104"/><line x1="142" y1="34" x2="222" y2="25"/>
+    <line x1="142" y1="104" x2="236" y2="108"/><line x1="142" y1="34" x2="170" y2="68"/>
+  </g>
+  <line class="kg-sug" x1="170" y1="68" x2="320" y2="68" stroke="#E8A82A" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <line class="kg-kept" x1="170" y1="68" x2="320" y2="68" stroke="#9AA9B8" stroke-width="1.5"/>
+  <polyline class="kg-path" points="40,68 170,68 320,68" fill="none" stroke="#C8202F" stroke-width="3" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+  <g fill="#1A2332">
+    <circle cx="142" cy="34" r="5.5"/><circle cx="142" cy="104" r="5.5"/>
+    <circle cx="222" cy="25" r="5.5"/><circle cx="236" cy="108" r="5.5"/>
+    <circle class="kg-on kg-n1" cx="40" cy="68" r="7"/>
+    <circle class="kg-on kg-n2" cx="170" cy="68" r="6.5"/>
+    <circle class="kg-on kg-n3" cx="320" cy="68" r="7"/>
+  </g>
+  <circle class="kg-rip" cx="245" cy="48" r="11" fill="none" stroke="#C8202F" stroke-width="1.5"/>
+  <g class="kg-yes"><rect x="225" y="39" width="40" height="18" rx="9" fill="#C8202F"/><text x="245" y="51.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Yes</text></g>
+  <text class="kg-lb" x="40" y="90" text-anchor="middle">You</text>
+  <text class="kg-lb" x="320" y="90" text-anchor="middle">Investor</text>
+</svg>
+<figcaption>A suggested tie waits for a person&rsquo;s yes. Introductions run only along
+confirmed ties.</figcaption>
+</figure>"""
+
 PAGES = {}
 
 # The CV is a committed binary in site/, like the favicon PNGs. The build does
@@ -739,6 +1097,8 @@ PAGES["index.html"] = ("Ripley Decision Advantage — AI/ML Consulting, Silicon 
   <p class="doctype">Full-service &middot; Enterprise and government</p>
   <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
 </div>
+
+{PROOF_BAND}
 
 <div class="two-col">
   <div>
@@ -800,6 +1160,7 @@ and growing revenue &mdash; not just a beautiful product.</p>
       <p><a href="egon.html">Read the EGON one-pager</a> &middot;
       <a href="egon-service.html">EGON: pilot to product</a> &mdash; deeper technical detail on
       request.</p>
+{EG_FIGURE}
     </div>
   </div>
 
@@ -826,10 +1187,17 @@ and growing revenue &mdash; not just a beautiful product.</p>
         the builder cannot approve its own work, and an independent owner-run checker re-verifies
         each change.</li>
       </ul>
+{KG_FIGURE}
     </div>
   </div>
 
 </div>
+
+<h2>{icon("shield")}How I govern coding agents</h2>
+<p>A coding agent writes my code. It cannot approve its own work. Every change passes six gates,
+and any gate can send it back.</p>
+{GOV_STRIP}
+<p class="srcnote">Watch gate 2: the reviewers send the change back once before it passes.</p>
 
 <h2>{icon("people")}The principal<a class="more" href="bio.html">more</a></h2>
 <p>I&rsquo;m Leigh Anne Miller, founder and principal, and a forward deployed engineer: I embed
@@ -861,7 +1229,7 @@ on how I work &mdash; click any to open it.</p>
 
 <h2>{icon("briefcase")}Services</h2>
 <p>Click any service to open an email, already written.</p>
-<div class="grid">
+<div class="grid svc">
 {SERVICE_CARDS}
 </div>
 
@@ -1125,44 +1493,74 @@ PAGES["tools.html"] = ("Languages & Tools | Ripley Decision Advantage",
 </ul>
 
 <h2>{icon("link")}Stack</h2>
+<p class="dep-key"><span class="k"><span class="tag tag-now">Running now</span>in the two systems I run today: one in production, one in pilots</span>
+<span class="k"><span class="tag tag-prior">Prior work</span>earlier roles and systems</span>
+<span class="k"><span class="tag tag-eval">Evaluated</span>tested or prototyped, not in production</span></p>
 <table>
   <tr><th>Domain</th><th>Working set</th></tr>
-  <tr><td class="dom">Data</td><td>PostgreSQL as production core &mdash; array columns, recursive
-  CTEs. Knowledge graphs: typed ties, a source on every tie, human confirmation.
-  Neo4j/Cypher in production for the DIN and DAN knowledge graph, and for graph fact-checking in
-  my 2023 multi-agent system.
-  Cassandra and AWS on the Nielsen unified platform. Prior platform roles: BigQuery, Snowflake,
-  Spark SQL, dbt, Airflow, Databricks/Spark. Vector stores evaluated and right-sized: Pinecone,
-  Weaviate, ChromaDB</td></tr>
-  <tr><td class="dom">Pipelines</td><td>Escrowed sources: each dataset fetched once, hashed,
-  vintage-pinned and watched for mutation &mdash; <span class="num">45</span> escrowed datasets.
-  Typed provenance: no figure without its source. ETL and ingestion across
-  <span class="num">20+</span> external-source loaders, entity resolution, data fusion, OSINT
-  acquisition, lineage, data quality</td></tr>
-  <tr><td class="dom">Agentic AI</td><td>Google ADK with Google&rsquo;s A2A protocol: custom message
-  envelope, validation and resilience layers. A <span class="num">36</span>-tool governed assistant:
-  Pydantic-validated dispatch, bounded loops, a content-policy scrubber, human confirmation on every
-  change. A harness for coding agents: the agent commits under its own identity and I merge; models
-  from outside its family review every risky plan and diff; research agents return data that passes
-  a validator before I see it; after-answer truth checks. MCP. Worked with LangGraph, CrewAI,
-  AutoGen, Semantic Kernel, LlamaIndex</td></tr>
-  <tr><td class="dom">Software</td><td>Python, Java, TypeScript, JavaScript, React, Next.js,
-  Node.js, FastAPI, Pydantic, SQLAlchemy, Alembic. AI-native delivery with Claude Code since
-  2025</td></tr>
-  <tr><td class="dom">Infrastructure</td><td>AWS and GCP (Cloud Run, Cloud SQL, Cloud Logging,
-  Secret Manager, Confidential Space, Cloud KMS), Docker, Kubernetes, Cloudflare, Google
-  OAuth&nbsp;2.0, Fernet. Circuit breakers, exponential backoff, session caching.
-  Classification-boundary egress guards with default deny; pytest gates, pre-commit hooks and CI
-  verifiers</td></tr>
-  <tr><td class="dom">ML Ops</td><td>Arize, Weights &amp; Biases, promptfoo. Model evaluation,
+  <tr><td class="dom">Data</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>PostgreSQL as production core &mdash;
+  array columns, recursive CTEs. Neo4j/Cypher for the DIN and DAN knowledge graph: typed ties, a
+  source on every tie, human confirmation</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>Neo4j/Cypher for graph fact-checking
+  in my 2023 multi-agent system. Cassandra and AWS on the Nielsen unified platform. BigQuery,
+  Snowflake, Spark SQL, dbt, Airflow, Databricks/Spark</p>
+  <p class="dep"><span class="tag tag-eval">Evaluated</span>Vector stores, right-sized: Pinecone,
+  Weaviate, ChromaDB</p>
+  </td></tr>
+  <tr><td class="dom">Pipelines</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>Escrowed sources: each dataset
+  fetched once, hashed, vintage-pinned and watched for mutation &mdash; <span
+  class="num">45</span> escrowed datasets. Typed provenance: no figure without its source. ETL and
+  ingestion across <span class="num">20+</span> external-source loaders, lineage, data quality</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>Entity resolution, data fusion,
+  OSINT acquisition</p>
+  </td></tr>
+  <tr><td class="dom">Agentic AI</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>Google ADK with Google&rsquo;s A2A
+  protocol: custom message envelope, validation and resilience layers. A <span
+  class="num">36</span>-tool governed assistant: Pydantic-validated dispatch, bounded loops, a
+  content-policy scrubber, human confirmation on every change. A harness for coding agents: the
+  agent commits under its own identity and I merge; models from outside its family review every
+  risky plan and diff; research agents return data that passes a validator before I see it;
+  after-answer truth checks. MCP</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>LangGraph, CrewAI, AutoGen, Semantic
+  Kernel, LlamaIndex</p>
+  </td></tr>
+  <tr><td class="dom">Software</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>Python, TypeScript, JavaScript,
+  React, FastAPI, Pydantic, SQLAlchemy, Alembic. AI-native delivery with Claude Code since
+  2025</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>Java, Next.js, Node.js</p>
+  </td></tr>
+  <tr><td class="dom">Infrastructure</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>GCP (Cloud Run, Cloud SQL, Cloud
+  Logging, Secret Manager), Docker, Cloudflare, Google OAuth&nbsp;2.0, Fernet. Circuit breakers,
+  exponential backoff, session caching. Classification-boundary egress guards with default deny;
+  pytest gates, pre-commit hooks and CI verifiers</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>AWS, Kubernetes</p>
+  <p class="dep"><span class="tag tag-eval">Evaluated</span>Confidential Space, Cloud KMS</p>
+  </td></tr>
+  <tr><td class="dom">ML Ops</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>promptfoo. Model evaluation,
   capability auditing, AI failure-mode analysis, boundary testing, cross-family attack drills on
-  every release</td></tr>
-  <tr><td class="dom">Voice</td><td>ASR/TTS, voice-activity detection and streaming audio &mdash;
-  Vapi, Retell AI, WebSpeech, Chirp, Groq, ElevenLabs, Deepgram</td></tr>
-  <tr><td class="dom">Governance</td><td>NIST AI RMF, NIST CSF 2.0, model risk management
-  (SR&nbsp;11-7), SEC/FINRA and NAIC alignment, FIBO and DoD program-element ontologies, PII
-  governance and RBAC, explainable AI (XAI), audit-trail architectures, data sovereignty,
-  confidential computing (TEEs), data contracts</td></tr>
+  every release</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>Arize, Weights &amp; Biases</p>
+  </td></tr>
+  <tr><td class="dom">Voice</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>ASR/TTS, voice-activity detection and
+  streaming audio &mdash; Chirp, Groq, ElevenLabs</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>Vapi, Retell AI, WebSpeech,
+  Deepgram</p>
+  </td></tr>
+  <tr><td class="dom">Governance</td><td>
+  <p class="dep"><span class="tag tag-now">Running now</span>NIST AI RMF, NIST CSF 2.0, model risk
+  management (SR&nbsp;11-7), FIBO and DoD program-element ontologies, PII governance and RBAC,
+  audit-trail architectures</p>
+  <p class="dep"><span class="tag tag-prior">Prior work</span>SEC/FINRA and NAIC alignment,
+  explainable AI (XAI), data sovereignty, data contracts</p>
+  <p class="dep"><span class="tag tag-eval">Evaluated</span>Confidential computing (TEEs)</p>
+  </td></tr>
 </table>
 
 <div class="callout">

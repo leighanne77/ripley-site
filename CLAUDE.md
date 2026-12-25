@@ -38,7 +38,7 @@ The other two EGON pages build and deploy outside the nav:
   graphics, the referee panel, what you get, the three-step pilot-to-product
   path, why a hosted product, defensibility, how to buy. In the nav, and also
   linked from the index "Current work" card, the Status list on `egon.html`,
-  and Services card 04. The federal card names no contract vehicle and no
+  and the EGON Services card. The federal card names no contract vehicle and no
   catalog pricing on purpose — see TERMS.md §12. Product access is worded as
   scenarios "exported from EGON into the models you already run", not an API:
   the payload API is not built (TERMS.md §12). Reword when it ships.
@@ -96,6 +96,7 @@ regenerate both:
 
 The source names the investor platform "DESS · stealth investor network", not
 DIN/DAN, and its Case 2 carries bracketed `[tbd]` placeholders until filled.
+Neo4j was added to the page 1 DESS core box and the page 2 Data row on 2026-12-25.
 
 The Field Record row on page 2 carries a navy tile per entry with a white-out
 mark. HP, Nielsen and Google were knocked out of supplied images with Pillow
@@ -109,9 +110,42 @@ clips the footer: check the render after adding content.
 
 ## Index order
 
-Hero · The firm and Track record side by side (`.two-col`) · Current work ·
-The principal (thumbnails) · Stack (a striped band of chips from the `STACK` list;
-a `(text, True)` entry is the row's red anchor chip) · quotes · Services.
+Hero · Proof band (`PROOF`) · The firm and Track record side by side (`.two-col`) ·
+Current work (each card ends in a small figure, pinned to the card foot so the two
+line up) · How I govern coding agents (`GOV_STRIP`) · The principal (thumbnails) ·
+Stack (a striped band of chips from the `STACK` list; a `(text, True)` entry is the
+row's red anchor chip) · quotes · Services (five cards, three over two: `.grid.svc`).
+
+## Motion, and the one script
+
+Four blocks on the index move: the proof band counts up, the two Current-work
+figures (`EG_FIGURE`, `KG_FIGURE`) play three beats each on a 12-second loop, and
+the governance strip walks a token through six gates on a 20-second loop.
+
+- Every block rests in its finished state. `MOTION_JS` adds `.run` when a
+  `[data-anim]` block scrolls into view, and the keyframes are scoped to `.run`.
+  With scripts off, or reduced motion asked for, nothing moves and nothing is missing.
+- `MOTION_JS` is the only script on the site and is emitted only on pages whose
+  body carries `data-anim`. It makes no requests. Keep it that way.
+- The governance timeline is one table, `GOV_GATES`; `gov_keyframes()` generates
+  every lamp, card and token keyframe from it. Change timings there, not in CSS.
+- The EGON card figure is schematic: no figures, and its caption says
+  "Illustrative". Keep that word if the bars change.
+- To check a frame without recording video, render the block with `.run` set and
+  `animation-play-state:paused; animation-delay:-Ns` on its descendants (and their
+  `::before`/`::after`), one copy per time N, then screenshot once.
+
+## The proof band is measured, not estimated
+
+Each `PROOF` figure has a source, listed in TERMS.md §12. Re-measure before
+changing a tile, and do not add a tile whose number has not been counted.
+
+## Tools page tags
+
+Each Stack row is split by tag: "Running now" (in the DIN/DAN system or EGON
+today), "Prior work" (earlier roles and systems), "Evaluated" (tested or
+prototyped, not in production). A tool moves to "Running now" only when it is in
+one of those two systems.
 
 ## Worked-example figures are illustrative
 
