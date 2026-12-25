@@ -678,7 +678,7 @@ STACK = [
     ("Languages", ["Python", "Java", "TypeScript", "JavaScript", "React", "Node.js", "FastAPI",
                    "Pydantic", "SQLAlchemy"]),
     ("Data", [("PostgreSQL \u00b7 production core", True), "Array columns", "Recursive CTEs",
-              "Neo4j / Cypher", "Elasticsearch kNN", "BigQuery", "Snowflake", "Databricks / Spark",
+              "Knowledge graphs", "Neo4j / Cypher", "Elasticsearch kNN", "BigQuery", "Snowflake", "Databricks / Spark",
               "dbt", "Airflow"]),
     ("Agentic", [("Google ADK", True), "A2A protocol", "MCP", "LangChain routing",
                  "SuperAGI autonomy", "Graph-grounded output verification", "Bounded agent loops",
@@ -820,8 +820,8 @@ and growing revenue &mdash; not just a beautiful product.</p>
         <li>PII governance mapped to NIST AI RMF and SR&nbsp;11-7: three-tier privacy enforced at
         the query layer, owner-scoped writes, a hashed-payload audit trail, and Fernet encryption
         of stored credentials.</li>
-        <li>Data layer right-sized on purpose: PostgreSQL recursive queries for the graph, Neo4j
-        deferred behind a stated scale trigger, Spark rejected as over-scaled.</li>
+        <li>A knowledge graph in build, using Neo4j: people joined by typed ties, each showing who
+        recorded it and how. A person confirms every suggested tie.</li>
         <li>Built with an AI coding agent under enforced governance: every commit cites its plan,
         the builder cannot approve its own work, and an independent owner-run checker re-verifies
         each change.</li>
@@ -1073,7 +1073,7 @@ capability rides on top at no cost to return.</p>
 </ul>
 
 <h2>{icon("compass")}On the roadmap</h2>
-<p>Designed and in build. None of the following runs today &mdash; it is listed because what a
+<p>Designed, in build or planned. None of the following runs today &mdash; it is listed because what a
 system will do is part of judging whether to adopt it.</p>
 <ul>
   <li><b>Next &mdash; compliance footprint.</b> Every recommended measure carries the statutes and
@@ -1092,6 +1092,9 @@ system will do is part of judging whether to adopt it.</p>
   <li><b>Planned &mdash; confidential enterprise compute.</b> For customers whose asset data
   cannot leave their boundary: analysis that runs against proprietary data and returns only cited
   findings, never records.</li>
+  <li><b>Planned &mdash; a knowledge graph across sites.</b> Sites, hazards, assets and sources,
+  linked. Ask which sites share a hazard and an asset type, and see the evidence behind each
+  match.</li>
 </ul>
 
 <p style="text-align:center"><a class="cta" href="contact.html">Ask about EGON</a></p>
@@ -1125,7 +1128,8 @@ PAGES["tools.html"] = ("Languages & Tools | Ripley Decision Advantage",
 <table>
   <tr><th>Domain</th><th>Working set</th></tr>
   <tr><td class="dom">Data</td><td>PostgreSQL as production core &mdash; array columns, recursive
-  CTEs. Neo4j/Cypher for graph fact-checking, the warm-introduction engine and EGON verification.
+  CTEs. Knowledge graph design: typed ties, a source on every tie, human confirmation.
+  Neo4j/Cypher for graph fact-checking in my 2023 multi-agent system.
   Cassandra and AWS on the Nielsen unified platform. Prior platform roles: BigQuery, Snowflake,
   Spark SQL, dbt, Airflow, Databricks/Spark. Vector stores evaluated and right-sized: Pinecone,
   Weaviate, ChromaDB</td></tr>

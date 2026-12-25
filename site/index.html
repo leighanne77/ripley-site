@@ -575,8 +575,8 @@ and growing revenue &mdash; not just a beautiful product.</p>
         <li>PII governance mapped to NIST AI RMF and SR&nbsp;11-7: three-tier privacy enforced at
         the query layer, owner-scoped writes, a hashed-payload audit trail, and Fernet encryption
         of stored credentials.</li>
-        <li>Data layer right-sized on purpose: PostgreSQL recursive queries for the graph, Neo4j
-        deferred behind a stated scale trigger, Spark rejected as over-scaled.</li>
+        <li>A knowledge graph in build, using Neo4j: people joined by typed ties, each showing who
+        recorded it and how. A person confirms every suggested tie.</li>
         <li>Built with an AI coding agent under enforced governance: every commit cites its plan,
         the builder cannot approve its own work, and an independent owner-run checker re-verifies
         each change.</li>
@@ -599,7 +599,7 @@ on how I work &mdash; click any to open it.</p>
 <h2><svg class="icon" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(40 32 32)"><ellipse cx="32" cy="23" rx="10.5" ry="15" fill="currentColor"/><ellipse cx="32" cy="23" rx="5.5" ry="10" fill="#F5EEE0"/><ellipse cx="32" cy="41" rx="10.5" ry="15" fill="currentColor"/><ellipse cx="32" cy="41" rx="5.5" ry="10" fill="#F5EEE0"/></g></svg>Stack</h2>
 <div class="stack">
   <div class="srow"><div class="sk">Languages</div><div class="sv"><span>Python</span><span>Java</span><span>TypeScript</span><span>JavaScript</span><span>React</span><span>Node.js</span><span>FastAPI</span><span>Pydantic</span><span>SQLAlchemy</span></div></div>
-  <div class="srow"><div class="sk">Data</div><div class="sv"><span class="hl">PostgreSQL · production core</span><span>Array columns</span><span>Recursive CTEs</span><span>Neo4j / Cypher</span><span>Elasticsearch kNN</span><span>BigQuery</span><span>Snowflake</span><span>Databricks / Spark</span><span>dbt</span><span>Airflow</span></div></div>
+  <div class="srow"><div class="sk">Data</div><div class="sv"><span class="hl">PostgreSQL · production core</span><span>Array columns</span><span>Recursive CTEs</span><span>Knowledge graphs</span><span>Neo4j / Cypher</span><span>Elasticsearch kNN</span><span>BigQuery</span><span>Snowflake</span><span>Databricks / Spark</span><span>dbt</span><span>Airflow</span></div></div>
   <div class="srow"><div class="sk">Agentic</div><div class="sv"><span class="hl">Google ADK</span><span>A2A protocol</span><span>MCP</span><span>LangChain routing</span><span>SuperAGI autonomy</span><span>Graph-grounded output verification</span><span>Bounded agent loops</span><span>Human-in-the-loop</span></div></div>
   <div class="srow"><div class="sk">Infrastructure</div><div class="sv"><span class="hl">GCP · Cloud Run · Cloud SQL · Secret Manager</span><span>AWS</span><span>Multi-cloud via Shadeform</span><span>Docker</span><span>Kubernetes</span><span>WebSockets</span><span>Cloudflare</span><span>Google OAuth 2.0</span><span>Fernet</span><span>Circuit breakers</span><span>Exponential backoff</span></div></div>
   <div class="srow"><div class="sk">Evaluation and governance</div><div class="sv"><span class="hl">NIST AI RMF · SR 11-7</span><span>promptfoo</span><span>Arize</span><span>Weights &amp; Biases</span><span>OpenTelemetry</span><span>PII governance</span><span>RBAC</span><span>Confidential computing (TEEs)</span></div></div>
