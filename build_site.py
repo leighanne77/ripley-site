@@ -599,10 +599,10 @@ var els=document.querySelectorAll('[data-anim]');if(!els.length)return;
 var each=Array.prototype.forEach;
 var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function count(n){var to=+n.getAttribute('data-count'),suf=n.getAttribute('data-suffix')||'',
-fin=n.textContent,t0=0,done=false;
+pre=n.getAttribute('data-prefix')||'',fin=n.textContent,t0=0,done=false;
 function end(){done=true;n.textContent=fin;}
 function f(t){if(done)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);
-if(p<1){n.textContent=Math.round(to*e).toLocaleString('en-US')+suf;requestAnimationFrame(f);}else end();}
+if(p<1){n.textContent=pre+Math.round(to*e).toLocaleString('en-US')+suf;requestAnimationFrame(f);}else end();}
 requestAnimationFrame(f);setTimeout(end,2200);}
 function go(el){el.classList.add('run');if(!still)each.call(el.querySelectorAll('[data-count]'),count);}
 if(!('IntersectionObserver' in window)){each.call(els,go);return;}
@@ -967,19 +967,22 @@ def stack_band():
 
 STACK_BAND = stack_band()
 
-# ---- Index: proof band under the hero. Each figure was measured, not estimated;
-# the sources are listed in TERMS.md section 12. Re-measure before editing one.
-# data-count / data-suffix drive the count-up in MOTION_JS.
+# ---- Index: proof band under the hero. Results of the work, not activity counts
+# (owner, 2026-12-25). Each tile restates a claim in the Track record list just
+# below it; keep the two in step. Sources are in TERMS.md section 12.
+# (prefix, number, suffix, label): data-count / data-prefix / data-suffix drive
+# the count-up in MOTION_JS.
 PROOF = [
-    (36, "", "tools in one governed assistant"),
-    (2800, "+", "automated tests across two systems"),
-    (100, "%", "of my last 100 changes: written by an agent, merged by me"),
-    (39, "", "architecture decisions on record"),
+    ("", 15, "%+", "better IRR accuracy in regulated capital-markets work"),
+    ("$", 300, "M", "Nielsen business whose stalled platform build I restarted"),
+    ("$", 40, "B", "HP partner program: I designed its first API data exchange"),
+    ("", 4, "", "countries where infrastructure investors piloted my systems"),
 ]
 PROOF_BAND = '<div class="stat-band proof" data-anim>\n' + "\n".join(
-    f'  <div class="stat"><div class="v" data-count="{n}" data-suffix="{suf}">{n:,}{suf}</div>'
+    f'  <div class="stat"><div class="v" data-count="{n}" data-prefix="{pre}" '
+    f'data-suffix="{suf}">{pre}{n:,}{suf}</div>'
     f'<div class="l">{html.escape(label)}</div></div>'
-    for n, suf, label in PROOF) + "\n</div>"
+    for pre, n, suf, label in PROOF) + "\n</div>"
 
 # ---- Index: the governance strip. Six gates; the timeline is GOV_GATES.
 GOV_STEPS = [

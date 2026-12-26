@@ -541,10 +541,10 @@ td p.dep:last-child{margin:0;}
 </div>
 
 <div class="stat-band proof" data-anim>
-  <div class="stat"><div class="v" data-count="36" data-suffix="">36</div><div class="l">tools in one governed assistant</div></div>
-  <div class="stat"><div class="v" data-count="2800" data-suffix="+">2,800+</div><div class="l">automated tests across two systems</div></div>
-  <div class="stat"><div class="v" data-count="100" data-suffix="%">100%</div><div class="l">of my last 100 changes: written by an agent, merged by me</div></div>
-  <div class="stat"><div class="v" data-count="39" data-suffix="">39</div><div class="l">architecture decisions on record</div></div>
+  <div class="stat"><div class="v" data-count="15" data-prefix="" data-suffix="%+">15%+</div><div class="l">better IRR accuracy in regulated capital-markets work</div></div>
+  <div class="stat"><div class="v" data-count="300" data-prefix="$" data-suffix="M">$300M</div><div class="l">Nielsen business whose stalled platform build I restarted</div></div>
+  <div class="stat"><div class="v" data-count="40" data-prefix="$" data-suffix="B">$40B</div><div class="l">HP partner program: I designed its first API data exchange</div></div>
+  <div class="stat"><div class="v" data-count="4" data-prefix="" data-suffix="">4</div><div class="l">countries where infrastructure investors piloted my systems</div></div>
 </div>
 
 <div class="two-col">
@@ -906,10 +906,10 @@ var els=document.querySelectorAll('[data-anim]');if(!els.length)return;
 var each=Array.prototype.forEach;
 var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function count(n){var to=+n.getAttribute('data-count'),suf=n.getAttribute('data-suffix')||'',
-fin=n.textContent,t0=0,done=false;
+pre=n.getAttribute('data-prefix')||'',fin=n.textContent,t0=0,done=false;
 function end(){done=true;n.textContent=fin;}
 function f(t){if(done)return;if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);
-if(p<1){n.textContent=Math.round(to*e).toLocaleString('en-US')+suf;requestAnimationFrame(f);}else end();}
+if(p<1){n.textContent=pre+Math.round(to*e).toLocaleString('en-US')+suf;requestAnimationFrame(f);}else end();}
 requestAnimationFrame(f);setTimeout(end,2200);}
 function go(el){el.classList.add('run');if(!still)each.call(el.querySelectorAll('[data-count]'),count);}
 if(!('IntersectionObserver' in window)){each.call(els,go);return;}

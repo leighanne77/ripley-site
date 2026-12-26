@@ -143,10 +143,14 @@ the governance strip walks a token through six gates on a 20-second loop.
   `animation-play-state:paused; animation-delay:-Ns` on its descendants (and their
   `::before`/`::after`), one copy per time N, then screenshot once.
 
-## The proof band is measured, not estimated
+## The proof band shows results, not activity
 
-Each `PROOF` figure has a source, listed in TERMS.md §12. Re-measure before
-changing a tile, and do not add a tile whose number has not been counted.
+The four `PROOF` tiles restate claims from the Track record list under the band:
+15%+ IRR accuracy, the $300M Nielsen business, HP's $40B partner program, pilots in
+four countries. The owner asked for results in place of activity counts on 2026-12-25;
+the first version counted tools, tests, merged changes and decision records. Change a
+tile and its Track record line together, and do not add a tile for a result the site
+does not already claim. Each tile is `(prefix, number, suffix, label)`. See TERMS.md §12.
 
 ## Tools page tags
 
